@@ -1,0 +1,66 @@
+name: Test and deploy to Azure Static Web Apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write # lets the deploy action comment the preview URL on pull requests
+
+jobs:
+  test_build_deploy:
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            web/package-lock.json
+
+      - name: API - install, test, build
+        working-directory: api
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npm prune --omit=dev
+
+      - name: Web - install, test, build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      # Needs the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN (see README, step "Connect GitHub").
+      # Pull requests opened from forks don't get secrets, so this step only runs for your own branches.
+      - name: Deploy
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: web/dist   # already built above
+          api_location: api        # compiled dist/ + production node_modules
+          skip_app_build: true
+          skip_api_build: true
+
+  close_preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the pull request preview environment
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: close

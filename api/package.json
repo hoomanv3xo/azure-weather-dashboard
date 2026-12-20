@@ -1,0 +1,31 @@
+{
+  "name": "weather-favorites-api",
+  "version": "1.0.0",
+  "description": "Azure Functions (Node, TypeScript, v4 model) REST API for saved favourite cities",
+  "private": true,
+  "main": "dist/functions/*.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "prestart": "npm run build",
+    "start": "func start",
+    "azurite": "azurite --silent --disableTelemetry --location .azurite",
+    "test": "jest",
+    "test:integration": "jest --config jest.integration.config.js"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.2",
+    "@azure/functions": "^4.17.1"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "azurite": "^3.38.0",
+    "jest": "^30.5.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~5.9.3"
+  }
+}
