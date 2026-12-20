@@ -18,6 +18,16 @@ function problem(status: number, message: string): HttpResponseInit {
   return json(status, { error: message });
 }
 
+/** Set DEBUG_ERRORS=true in the app settings to show the underlying error (temporary troubleshooting only). */
+function unavailable(err: unknown): HttpResponseInit {
+  let message = 'Favourites are unavailable right now.';
+  if (process.env.DEBUG_ERRORS === 'true') {
+    const e = err as { name?: string; code?: string; statusCode?: number; message?: string } | null;
+    message += ` [${e?.name ?? 'Error'} ${e?.code ?? ''} ${e?.statusCode ?? ''}: ${String(e?.message ?? err).slice(0, 300)}]`;
+  }
+  return problem(500, message);
+}
+
 /** GET /api/favorites and POST /api/favorites */
 export async function handleFavorites(
   request: HttpRequest,
@@ -61,7 +71,7 @@ export async function handleFavorites(
     return problem(405, 'Method not allowed.');
   } catch (err) {
     context.error('Favourites request failed', err);
-    return problem(500, 'Favourites are unavailable right now.');
+    return unavailable(err);
   }
 }
 
@@ -81,6 +91,6 @@ export async function handleDeleteFavorite(
     return removed ? { status: 204 } : problem(404, 'Favourite not found.');
   } catch (err) {
     context.error('Delete favourite failed', err);
-    return problem(500, 'Favourites are unavailable right now.');
+    return unavailable(err);
   }
 }
