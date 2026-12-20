@@ -4,7 +4,7 @@ A React + TypeScript weather dashboard with a serverless **Azure Functions** API
 
 It extends my original [React Weather Dashboard](https://github.com/hoomanv3xo/React-Weather-Dashboard) (React + Vite, Recharts, Open-Meteo).
 
-**Live demo:** _add your Static Web Apps URL here once it is deployed_
+**Live demo:** [lemon-field-06b26b110.6.azurestaticapps.net](https://lemon-field-06b26b110.6.azurestaticapps.net)
 
 ## Features
 
@@ -231,6 +231,10 @@ Automated checks catch only part of WCAG. Before calling it compliant, test by h
 - **The API window says it can't reach storage:** start Azurite first (window 1), or use the `memory` setting above.
 - **Favourites panel says the API is unavailable:** check window 2 shows `favorites` and `deleteFavorite` routes, and that you opened port 5173 (Vite), not 4173.
 - **Deployed site works but `/api/favorites` returns 500:** the `FAVORITES_STORAGE_CONNECTION` environment variable is missing or wrong (step 6).
+  - The value must be the full connection string (it starts with `DefaultEndpointsProtocol=https;AccountName=`), not the variable's name or the key alone.
+  - After changing it, re-run the workflow so the API restarts and reads the new value.
+  - To see the underlying error, add an environment variable `DEBUG_ERRORS` = `true`; the 500 message then includes the error. Delete it once fixed.
+  - To test without storage, set the value to `memory`.
 - **Deployed `/api/favorites` returns 404:** open the workflow log and check the "Deploy" step found the API in `api` with `dist/functions`. If Azure rejects `node:22`, change `apiRuntime` in `web/public/staticwebapp.config.json` to `node:20`.
 
 ## Credits
